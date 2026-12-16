@@ -1,0 +1,59 @@
+CREATE SCHEMA hotel_operations;
+USE hotel_operations;
+CREATE TABLE Customers ( 
+    customer_id INT AUTO_INCREMENT PRIMARY KEY, 
+    first_name VARCHAR(45) NOT NULL, 
+    last_name VARCHAR(45) NOT NULL, 
+    email VARCHAR(70) NOT NULL UNIQUE, 
+    phone_number VARCHAR(20), 
+    billing_address VARCHAR(100), 
+    ID_number VARCHAR(20) 
+);
+
+CREATE TABLE Rooms(
+	room_number VARCHAR(6) NOT NULL PRIMARY KEY,
+    floor_number INT NOT NULL,
+    room_type VARCHAR(20) NOT NULL,
+    room_description VARCHAR(60) NOT NULL
+);
+
+
+CREATE TABLE Bookings (
+    booking_id INT AUTO_INCREMENT PRIMARY KEY,
+	check_in_date DATETIME NOT NULL,
+    check_out_date DATETIME NOT NULL,
+    customer_id INT,
+    FOREIGN KEY(customer_id) REFERENCES Customers(customer_id),
+    room_number VARCHAR(6),
+    FOREIGN KEY(room_number) REFERENCES Rooms(room_number)
+);
+
+
+CREATE TABLE Payments(
+    payment_id INT AUTO_INCREMENT PRIMARY KEY,
+    payment_method VARCHAR (40),
+    total_amount DECIMAL(10, 2) NOT NUll,
+    payment_status VARCHAR(10) NOT NULL,
+    booking_id INT,
+    FOREIGN KEY(booking_id) REFERENCES Bookings(booking_id)
+);
+
+
+CREATE TABLE Food(
+    order_id  INT AUTO_INCREMENT PRIMARY KEY,
+    time_of_order DATETIME NOT NULL,
+    order_status VARCHAR(15),
+    order_type VARCHAR(30) NOT NULL,
+    customer_id INT,
+    FOREIGN KEY(customer_id) REFERENCES Customers(customer_id)
+);
+
+
+CREATE TABLE Cleaning(
+    task_id INT AUTO_INCREMENT PRIMARY KEY,
+    cleaning_type VARCHAR(40) NOT NULL,
+    cleaning_status VARCHAR(30),
+    room_number VARCHAR(6) NOT NULL,
+    FOREIGN KEY(room_number) REFERENCES Rooms(room_number)
+);
+show tables;
