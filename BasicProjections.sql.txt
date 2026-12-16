@@ -1,0 +1,234 @@
+SELECT first_name AS "First Name", last_name AS "Last Name"
+FROM Customers;
+
+-- Retrieve all customer email addresses in uppercase
+SELECT
+    c.customer_id,
+    CONCAT(c.first_name, ' ', c.last_name) AS guest_name,
+    UPPER(c.email) AS email_uppercase
+FROM Customers AS c
+WHERE c.email IS NOT NULL;
+
+
+-- Bookings with guests full name, room details and payment status
+SELECT
+    b.booking_id,
+    CONCAT(c.first_name, ' ', c.last_name) AS guest_name,
+    r.room_number,
+    r.room_type,
+    b.check_in_date,
+    b.check_out_date,
+    p.total_amount,
+    p.payment_status
+FROM Bookings AS b
+JOIN Customers AS c ON b.customer_id = c.customer_id
+JOIN Rooms AS r ON b.room_number = r.room_number
+LEFT JOIN Payments AS p ON b.booking_id = p.booking_id;
+
+-- Food orders with order_type, guest name and order timestamp
+SELECT
+    f.order_id,
+    CONCAT(c.first_name, ' ', c.last_name) AS guest_name,
+    f.order_type,
+    f.time_of_order,
+    f.order_status
+FROM Food AS f
+JOIN Customers AS c ON f.customer_id = c.customer_id
+ORDER BY f.time_of_order;
+
+
+-- Cleaning tasks with cleaning_type and room details
+SELECT
+    cl.task_id,
+    r.room_number,
+    r.floor_number,
+    r.room_type,
+    cl.cleaning_type,
+    cl.cleaning_status
+FROM Cleaning AS cl
+JOIN Rooms AS r ON cl.room_number = r.room_number
+ORDER BY cl.task_id;
+
+
+-- Cleaning tasks grouped by room_type and cleaning_type
+SELECT
+    r.room_type AS room_category,
+    cl.cleaning_type AS cleaning_category,
+    COUNT(cl.task_id) AS total_tasks,
+    SUM(CASE WHEN cl.cleaning_status = 'Completed' THEN 1 ELSE 0 END) AS completed_tasks,
+    SUM(CASE WHEN cl.cleaning_status <> 'Completed' THEN 1 ELSE 0 END) AS open_tasks
+FROM Cleaning AS cl
+JOIN Rooms AS r ON cl.room_number = r.room_number
+GROUP BY r.room_type, cl. cleaning_type
+ORDER BY r.room_type, cl.cleaning_type;
+
+-- Food orders grouped by guest and order_type
+SELECT
+    CONCAT(c.first_name, ' ', c.last_name) AS guest_name,
+    f.order_type AS dining_channel,
+    COUNT(f.order_id) AS order_count
+FROM Customers AS c
+JOIN Food AS f ON c.customer_id = f.customer_id
+GROUP BY c.customer_id, guest_name, f.order_type
+ORDER BY order_count DESC, guest_name;
+
+
+-- IF() with AS alias classifying payment amounts above 600
+SELECT
+    p.payment_id,
+    b.booking_id,
+    CONCAT(c.first_name, ' ', c.last_name) AS "Guest Name",
+    p.total_amount,
+    IF(p.total_amount > 600, 'High', 'Low') AS payment_tier
+FROM Payments AS p
+JOIN Bookings AS b ON p.booking_id = b.booking_id
+JOIN Customers AS c ON b.customer_id = c.customer_id;
+
+-- WHERE filter on undelivered room service orders
+SELECT
+    f.order_id,
+    f.customer_id,
+    f.order_type,
+    f.time_of_order,
+    f.order_status
+FROM Food AS f
+WHERE f.order_type = 'Room Service'
+  AND f.order_status <> 'Delivered';
+  
+  
+ -- UPDATE AND DELETE OPERATIONS WITH VERIFICATION
+UPDATE Cleaning
+SET cleaning_status = 'Completed'
+WHERE task_id = 2;
+
+UPDATE Payments
+SET payment_status = 'Completed'
+WHERE booking_id = 13;
+
+DELETE FROM Food
+WHERE order_id = 4;
+
+SELECT * FROM Cleaning WHERE task_id = 2;
+SELECT * FROM Payments WHERE booking_id = 13;
+SELECT * FROM Food;
+
+
+-- --- TRIGGERS
+DELIMITER //
+
+DROP TRIGGER IF EXISTS trg_bookings_before_insert //
+
+CREATE TRIGGER trg_bookings_before_insert
+BEFORE INSERT ON Bookings
+FOR EACH ROW
+BEGIN
+    DECLARE overlap_count INT DEFAULT 0;
+
+    IF NEW.check_out_date <= NEW.check_in_date THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'check_out_date must be later than check_in_date.';
+    END IF;
+
+    SELECT COUNT(*)
+    INTO overlap_count
+    FROM Bookings
+    WHERE room_number = NEW.room_number
+      AND NEW.check_in_date < check_out_date
+      AND NEW.check_out_date > check_in_date;
+
+    IF overlap_count > 0 THEN
+        SIGNAL SQLSTATE '45000'
+            SET MESSAGE_TEXT = 'Room is already booked for the selected dates.';
+    END IF;
+END //
+
+DELIMITER //
+DROP TRIGGER IF EXISTS trg_bookings_after_insert //
+
+CREATE TRIGGER trg_bookings_after_insert
+AFTER INSERT ON Bookings
+FOR EACH ROW
+BEGIN
+    INSERT INTO Cleaning (room_number, cleaning_type, task_type, cleaning_status, staff_name)
+    VALUES (NEW.room_number, 'pre-arrival', 'room preparation', 'pending', NULL);
+END //
+
+-- STORED PROCEDURES
+DELIMITER //
+
+DROP PROCEDURE IF EXISTS sp_create_booking //
+
+CREATE PROCEDURE sp_create_booking(
+    IN p_customer_id INT,
+    IN p_room_number VARCHAR(6),
+    IN p_check_in_date DATETIME,
+    IN p_check_out_date DATETIME
+)
+BEGIN
+    INSERT INTO Bookings (customer_id, room_number, check_in_date, check_out_date)
+    VALUES (p_customer_id, p_room_number, p_check_in_date, p_check_out_date);
+
+    SELECT LAST_INSERT_ID() AS new_booking_id;
+END //
+
+DROP PROCEDURE IF EXISTS sp_record_payment //
+
+CREATE PROCEDURE sp_record_payment(
+    IN p_booking_id INT,
+    IN p_payment_method VARCHAR(40),
+    IN p_total_amount DECIMAL(10, 2),
+    IN p_payment_status VARCHAR(10)
+)
+BEGIN
+    DECLARE existing_payment_id INT DEFAULT NULL;
+
+    SELECT payment_id
+    INTO existing_payment_id
+    FROM Payments
+    WHERE booking_id = p_booking_id
+    LIMIT 1;
+
+    IF existing_payment_id IS NOT NULL THEN
+        UPDATE Payments
+        SET payment_method = p_payment_method,
+            total_amount = p_total_amount,
+            payment_status = p_payment_status
+        WHERE payment_id = existing_payment_id;
+    ELSE
+        INSERT INTO Payments (payment_method, total_amount, payment_status, booking_id)
+        VALUES (p_payment_method, p_total_amount, p_payment_status, p_booking_id);
+    END IF;
+END //
+
+DELIMITER //
+
+DROP PROCEDURE IF EXISTS sp_get_customer_summary //
+
+CREATE PROCEDURE sp_get_customer_summary(
+    IN p_customer_id INT
+)
+BEGIN
+    SELECT
+        c.customer_id,
+        CONCAT(c.first_name, ' ', c.last_name) AS "Guest Name",
+        UPPER(c.email) AS email_uppercase,
+        b.booking_id,
+        r.room_number,
+        r.room_type,
+        b.check_in_date,
+        b.check_out_date,
+        p.total_amount,
+        p.payment_status,
+        (
+            SELECT COUNT(*)
+            FROM Food AS f
+            WHERE f.customer_id = c.customer_id
+        ) AS food_order_count
+    FROM Customers AS c
+    LEFT JOIN Bookings AS b ON c.customer_id = b.customer_id
+    LEFT JOIN Rooms AS r ON b.room_number = r.room_number
+    LEFT JOIN Payments AS p ON b.booking_id = p.booking_id
+    WHERE c.customer_id = p_customer_id;
+END //
+
+DELIMITER ;

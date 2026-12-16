@@ -1,0 +1,70 @@
+USE hotel_operations;
+insert into Customers(customer_id,first_name,last_name,email,phone_number,billing_address,ID_number)
+values
+(1,'Merlin','Kemey','merlink12@gmail.com','0712076511','Nairobi-13347','7459826147'),
+(2,'William','Doe','williamdoe@gmail.com','0116594465','Berlin-15428','9257184390'),
+(3,'Diana','Rose','rosediana@gmail.com','0122761657','Berlin-12456','6548903217'),
+(4,'Elijah','Vanda','vandaelijah@gmail.com','0714931980','Lagos-12234','4567890123'),
+(5,'Samuel','Hart','samuelhart@gmail.com','01702723253','Pretoria-16790','2345678190');
+
+ select * from customers;
+ 
+ USE hotel_operations;
+insert into Rooms(room_number,floor_number,room_type,room_description)
+values
+('101',1,'single','cozy single room with desk and garden view'),
+('102',1,'double','double room with mini-fridge and Wi-Fi'),
+('203',2,'double', 'double room with blackout curtains and safe'),
+('301',3,'suite','suite with lounge area and king bed'),
+('402',4,'deluxe suite','penthouse suite with dining space');
+
+select * from rooms;
+
+USE hotel_operations;
+ insert into Bookings(booking_id,check_in_date,check_out_date,customer_id,room_number)
+values
+(11, '2026-10-17 15:00:00', '2026-10-20 11:00:00', 1, '101'),
+(12, '2026-10-19 15:00:00', '2026-10-22 11:00:00', 2, '102'),
+(13, '2026-10-20 15:00:00', '2026-10-25 11:00:00', 3, '203'),
+(14, '2026-10-22 15:00:00', '2026-10-24 11:00:00', 4, '301'),
+(15, '2026-10-27 15:00:00', '2026-10-30 11:00:00', 5, '402');
+
+DELETE FROM bookings
+WHERE booking_id BETWEEN 1 AND 5;
+select * from bookings;
+
+
+USE hotel_operations;
+insert into Payments(payment_id,payment_method,total_amount,payment_status,booking_id)
+values
+(1, 'Credit Card', 380.00, 'Completed', 11),
+(2, 'Debit Card', 430.00, 'Completed', 12),
+(3, 'Bank Transfer', 560.00, 'Pending', 13),
+(4, 'Credit Card', 730.00, 'Completed', 14),
+(5, 'Cash', 900.00, 'Completed', 15);
+
+select * from payments;
+
+USE hotel_operations;
+insert into Food(order_id,time_of_order,order_status,order_type,customer_id)
+values
+(1,'2026-10-17 19:30:00','Delivered','Room Service',1),
+(2,'2026-10-19 20:15:00','Delivered','Dine-In',2),
+(3,'2026-10-21 08:45:00','Scheduled','Room Service',3),
+(4,'2026-10-23 13:10:00','Preparing','Poolside',4),
+(5,'2026-10-27 19:45:00','Delivered','Dine-In',5);
+
+ select * from food;
+ 
+ USE hotel_operations;
+ insert into Cleaning(task_id,cleaning_type,cleaning_status,room_number)
+values
+(1,'checkout cleaning','completed','101'),
+(2,'deep cleaning','in progress','102'),
+(3,'daily housekeeping','pending','203'),
+(4,'deep cleaning','completed','301'),
+(5,'checkout cleaning','in progress','402');
+
+
+
+USE hotel_operations;
