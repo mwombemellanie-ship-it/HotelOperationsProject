@@ -1,4 +1,4 @@
-USE hotel_operations;
+USE hotel_ops;
 insert into Customers(customer_id,first_name,last_name,email,phone_number,billing_address,ID_number)
 values
 (1,'Merlin','Kemey','merlink12@gmail.com','0712076511','Nairobi-13347','7459826147'),
@@ -9,7 +9,7 @@ values
 
  select * from customers;
  
- USE hotel_operations;
+ USE hotel_ops;
 insert into Rooms(room_number,floor_number,room_type,room_description)
 values
 ('101',1,'single','cozy single room with desk and garden view'),
@@ -20,7 +20,7 @@ values
 
 select * from rooms;
 
-USE hotel_operations;
+USE hotel_ops;
  insert into Bookings(booking_id,check_in_date,check_out_date,customer_id,room_number)
 values
 (11, '2026-10-17 15:00:00', '2026-10-20 11:00:00', 1, '101'),
@@ -34,7 +34,7 @@ WHERE booking_id BETWEEN 1 AND 5;
 select * from bookings;
 
 
-USE hotel_operations;
+USE hotel_ops;
 insert into Payments(payment_id,payment_method,total_amount,payment_status,booking_id)
 values
 (1, 'Credit Card', 380.00, 'Completed', 11),
@@ -45,7 +45,7 @@ values
 
 select * from payments;
 
-USE hotel_operations;
+USE hotel_ops;
 insert into Food(order_id,time_of_order,order_status,order_type,customer_id)
 values
 (1,'2026-10-17 19:30:00','Delivered','Room Service',1),
@@ -56,7 +56,7 @@ values
 
  select * from food;
  
- USE hotel_operations;
+ USE hotel_ops;
  insert into Cleaning(task_id,cleaning_type,cleaning_status,room_number)
 values
 (1,'checkout cleaning','completed','101'),
@@ -66,5 +66,4 @@ values
 (5,'checkout cleaning','in progress','402');
 
 
-
-USE hotel_operations;
+select * from cleaning;
