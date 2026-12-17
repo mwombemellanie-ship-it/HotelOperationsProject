@@ -1,5 +1,5 @@
-CREATE SCHEMA hotel_operations;
-USE hotel_operations;
+CREATE SCHEMA hotel_ops;
+USE hotel_ops;
 CREATE TABLE Customers ( 
     customer_id INT AUTO_INCREMENT PRIMARY KEY, 
     first_name VARCHAR(45) NOT NULL, 
