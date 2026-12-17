@@ -1,8 +1,8 @@
-CREATE DATABASE  IF NOT EXISTS `hotel_operations` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
-USE `hotel_operations`;
+CREATE DATABASE  IF NOT EXISTS `hotel_ops` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */;
+USE `hotel_ops`;
 -- MySQL dump 10.13  Distrib 8.0.46, for Win64 (x86_64)
 --
--- Host: 127.0.0.1    Database: hotel_operations
+-- Host: 127.0.0.1    Database: hotel_ops
 -- ------------------------------------------------------
 -- Server version	8.0.46
 
